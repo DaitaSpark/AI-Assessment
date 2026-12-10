@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (secrets) — only .env.example is committed
+.env
+.env*.local
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# logs / OS / editor
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vercel
