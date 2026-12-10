@@ -9,6 +9,8 @@ import { ORG_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/payments/labels"
 import { PaymentForm } from "./payment-form";
 import { removeOrgMembership, resendPointPersonInvite } from "../actions";
 import { AddAdminForm } from "./add-admin-form";
+import { StripeControls } from "./stripe-controls";
+import { stripeConfigured } from "@/lib/payments/stripe";
 import { ApprovalBadge, AssessmentStatusBadge } from "@/components/org/assessment-status";
 import { formatSurveyDate } from "@/lib/dates";
 
@@ -23,7 +25,7 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
     .maybeSingle();
   if (!o) notFound();
 
-  const [{ data: memberships }, { data: audit }, { count: rosterCount }, { data: assessments }] = await Promise.all([
+  const [{ data: memberships }, { data: audit }, { count: rosterCount }, { data: assessments }, { data: payments }] = await Promise.all([
     supabase.from("memberships").select("id, user_id, role").eq("organization_id", id),
     supabase
       .from("audit_log")
@@ -34,6 +36,7 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
       .limit(20),
     supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", id),
     supabase.from("assessments").select("id, approval_status, status, proposed_start, proposed_end").eq("organization_id", id).order("created_at", { ascending: false }),
+    supabase.from("payment_events").select("id, event_type, amount_cents, currency, result, received_at").eq("organization_id", id).order("received_at", { ascending: false }).limit(10),
   ]);
   const userIds = [...new Set([...(memberships ?? []).map((m) => m.user_id), ...(audit ?? []).map((a) => a.actor_user_id).filter(Boolean) as string[]])];
   const { data: profiles } = userIds.length ? await supabase.from("profiles").select("id, email, full_name").in("id", userIds) : { data: [] };
@@ -178,6 +181,29 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
                 amountDue: (o.amount_due_cents / 100).toFixed(2),
               }}
             />
+            <div className="mt-6 grid gap-3 border-t pt-4">
+              <p className="text-sm font-semibold">Online payment (Stripe)</p>
+              {!stripeConfigured() ? (
+                <p className="text-sm text-muted-foreground">
+                  Stripe isn&apos;t connected yet. Add <code>STRIPE_SECRET_KEY</code> and <code>STRIPE_WEBHOOK_SECRET</code> to enable invoices and card
+                  links; payment status then updates automatically.
+                </p>
+              ) : ["paid", "waived", "not_required"].includes(o.payment_status) ? (
+                <p className="text-sm text-muted-foreground">Nothing to collect.</p>
+              ) : (
+                <StripeControls orgId={o.id} />
+              )}
+              {(payments ?? []).length > 0 && (
+                <ul className="grid gap-1 text-xs text-muted-foreground">
+                  {(payments ?? []).map((p) => (
+                    <li key={p.id}>
+                      {formatDateTime(p.received_at)} · {p.event_type}
+                      {p.amount_cents != null ? ` · ${formatMoney(p.amount_cents, (p.currency ?? "usd").toUpperCase())}` : ""} · {p.result}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

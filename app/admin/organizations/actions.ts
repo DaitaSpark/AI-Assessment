@@ -10,6 +10,7 @@ import { ensureAuthUser } from "@/lib/users";
 import { logAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email/send";
 import { env } from "@/lib/env";
+import { createCheckoutLink, sendStripeInvoice } from "@/lib/payments/stripe";
 import { dbErrorMessage, type ActionState } from "@/lib/forms";
 
 const schema = z.object({
@@ -156,4 +157,53 @@ export async function removeOrgMembership(formData: FormData) {
   }
   await logAudit({ actorUserId: user.id, action: `organization.remove_${m.role}`, entity: "memberships", entityId: id, organizationId: m.organization_id });
   revalidatePath(`/admin/organizations/${m.organization_id}`);
+}
+
+// ---------------------------------------------------------------------------
+// Stripe (Phase 8) — optional; manual status above keeps working without it.
+// ---------------------------------------------------------------------------
+export async function stripeSendInvoice(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { user } = await requireSuperAdmin();
+  const orgId = z.string().uuid().parse(formData.get("orgId"));
+  try {
+    const r = await sendStripeInvoice(orgId, user.id);
+    revalidatePath(`/admin/organizations/${orgId}`);
+    return { ok: true, message: `Stripe invoice ${r.number ?? ""} sent. Payment status is now “Invoice sent”; it switches to Paid automatically when Stripe confirms payment.` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+export async function stripeCheckoutLink(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { user } = await requireSuperAdmin();
+  const orgId = z.string().uuid().parse(formData.get("orgId"));
+  try {
+    const r = await createCheckoutLink(orgId, user.id);
+    const db = createAdminClient();
+    const { data: org } = await db.from("organizations").select("name, association_id, point_person_email, point_person_name, amount_due_cents, currency").eq("id", orgId).single();
+    if (org?.point_person_email && r.url) {
+      const association = await loadAssociation(org.association_id);
+      await sendEmail({
+        template: "payment_link",
+        to: org.point_person_email,
+        subject: `Payment for ${org.name}'s AI Leadership Assessment`,
+        associationId: org.association_id,
+        organizationId: orgId,
+        createdBy: user.id,
+        content: {
+          heading: "Complete your enrollment",
+          paragraphs: [
+            `${org.name}'s enrollment in the ${association.name} AI Leadership Assessment is confirmed. Use the secure link below to pay by card.`,
+            "The link is valid for 24 hours. Reply to this email if you'd prefer an invoice.",
+          ],
+          button: { label: "Pay securely with Stripe", url: r.url },
+          branding: association.branding,
+        },
+      });
+    }
+    revalidatePath(`/admin/organizations/${orgId}`);
+    return { ok: true, message: `Card payment link created and emailed (valid until ${new Date(r.expiresAt).toLocaleString("en-US")}): ${r.url}` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }

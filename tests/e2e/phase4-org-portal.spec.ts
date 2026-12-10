@@ -10,7 +10,8 @@ async function rmgId() {
 }
 
 async function cleanup() {
-  const created = await sql<{ email: string }>("select email from public.people where email like $1", [`%-${run}@e2e-roster.invalid`]);
+  // Auth users are created for report viewers (even ones later removed from the roster).
+  const created = await sql<{ email: string }>("select email from public.profiles where email like $1", [`%-${run}@e2e-roster.invalid`]);
   await sql("delete from public.people where email like $1", [`%-${run}@e2e-roster.invalid`]);
   for (const c of created) await deleteUserByEmail(c.email);
   await sql("delete from public.assessments where organization_id = $1", [await rmgId()]);

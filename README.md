@@ -52,3 +52,13 @@ npm run dev                     # http://localhost:3000
 5. Scheduled jobs (survey launch, invitations, reminders, close) run from the `vercel.json` cron (`/api/cron/survey`, hourly) and authenticate with `CRON_SECRET`. Note: Vercel's **Hobby** plan only allows daily crons — on Hobby change the schedule to `0 13 * * *` (daily, ~9 AM Eastern) or use the Pro plan for hourly. Super Admins can also press **Run scheduler now** on any launch page.
 
 Before real users: set up **Resend** with a verified daitaspark.com sending domain (`RESEND_API_KEY`, `EMAIL_FROM`), configure Supabase Auth to send through Resend SMTP, and create a separate **production** Supabase project.
+
+## Turning on Stripe (optional — manual payment status works without it)
+1. Stripe dashboard (start in **Test mode**) → Developers → API keys → copy the **Secret key** into `STRIPE_SECRET_KEY`.
+2. Developers → Webhooks → **Add endpoint**: `https://<your-site>/api/webhooks/stripe`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`. Copy the **Signing secret** into `STRIPE_WEBHOOK_SECRET`.
+   - Local testing: `stripe listen --forward-to localhost:3000/api/webhooks/stripe` prints a temporary signing secret.
+3. Restart / redeploy. On an organization awaiting payment, the console now offers **Send Stripe invoice** (Stripe emails a hosted invoice payable by card or bank) and **Email card payment link** (Stripe Checkout, valid 24 h). When Stripe confirms payment the organization is marked **Paid**, the hold is released and the point person is invited — exactly as if you'd set it by hand.
+
+## What's placeholder until the owner supplies it
+- **Survey questions** — `lib/survey/instrument.ts` (clearly labeled sample questions; bump `INSTRUMENT_VERSION` when replacing).
+- **Scoring methodology** — `lib/methodology/index.ts` (server-only; placeholder 0–100 scoring and bands).

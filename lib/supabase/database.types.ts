@@ -461,6 +461,9 @@ export type Database = {
           primary_email_domain: string | null
           signup_id: string | null
           status: Database["public"]["Enums"]["org_status"]
+          stripe_checkout_session_id: string | null
+          stripe_customer_id: string | null
+          stripe_invoice_id: string | null
           tier_id: string | null
           updated_at: string
         }
@@ -486,6 +489,9 @@ export type Database = {
           primary_email_domain?: string | null
           signup_id?: string | null
           status?: Database["public"]["Enums"]["org_status"]
+          stripe_checkout_session_id?: string | null
+          stripe_customer_id?: string | null
+          stripe_invoice_id?: string | null
           tier_id?: string | null
           updated_at?: string
         }
@@ -510,6 +516,9 @@ export type Database = {
           primary_email_domain?: string | null
           signup_id?: string | null
           status?: Database["public"]["Enums"]["org_status"]
+          stripe_checkout_session_id?: string | null
+          stripe_customer_id?: string | null
+          stripe_invoice_id?: string | null
           tier_id?: string | null
           updated_at?: string
         }
@@ -533,6 +542,54 @@ export type Database = {
             columns: ["tier_id"]
             isOneToOne: false
             referencedRelation: "pricing_tiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_events: {
+        Row: {
+          amount_cents: number | null
+          currency: string | null
+          event_id: string
+          event_type: string
+          id: string
+          organization_id: string | null
+          payload: NonNullable<Json>
+          provider: string
+          received_at: string
+          result: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number | null
+          currency?: string | null
+          event_id: string
+          event_type: string
+          id?: string
+          organization_id?: string | null
+          payload: NonNullable<Json>
+          provider?: string
+          received_at?: string
+          result?: string | null
+        }
+        Update: {
+          amount_cents?: number | null
+          currency?: string | null
+          event_id?: string
+          event_type?: string
+          id?: string
+          organization_id?: string | null
+          payload?: NonNullable<Json>
+          provider?: string
+          received_at?: string
+          result?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1009,6 +1066,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_provider_payment: {
+        Args: {
+          p_invoice_number?: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_note?: string
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["payment_status"]
+        }
+        Returns: Json
+      }
       assessment_progress: {
         Args: { p_assessment_id: string }
         Returns: {
