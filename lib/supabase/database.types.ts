@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -14,6 +14,121 @@ export type Database = {
   }
   public: {
     Tables: {
+      association_member_imports: {
+        Row: {
+          association_id: string
+          column_mapping: Json | null
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          file_name: string
+          headers: string[]
+          id: string
+          row_count: number
+          skipped_count: number
+          status: Database["public"]["Enums"]["member_import_status"]
+          storage_path: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          column_mapping?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          file_name: string
+          headers?: string[]
+          id?: string
+          row_count?: number
+          skipped_count?: number
+          status?: Database["public"]["Enums"]["member_import_status"]
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          association_id?: string
+          column_mapping?: Json | null
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          file_name?: string
+          headers?: string[]
+          id?: string
+          row_count?: number
+          skipped_count?: number
+          status?: Database["public"]["Enums"]["member_import_status"]
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_member_imports_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      association_members: {
+        Row: {
+          association_id: string
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          email_domain: string | null
+          id: string
+          import_id: string
+          member_id: string | null
+          normalized_name: string
+          org_name: string
+          raw: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email_domain?: string | null
+          id?: string
+          import_id: string
+          member_id?: string | null
+          normalized_name: string
+          org_name: string
+          raw?: NonNullable<Json>
+        }
+        Update: {
+          association_id?: string
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email_domain?: string | null
+          id?: string
+          import_id?: string
+          member_id?: string | null
+          normalized_name?: string
+          org_name?: string
+          raw?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_members_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "association_members_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "association_member_imports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       associations: {
         Row: {
           branding: NonNullable<Json>
@@ -90,6 +205,73 @@ export type Database = {
           organization_id?: string | null
         }
         Relationships: []
+      }
+      email_outbox: {
+        Row: {
+          association_id: string | null
+          created_at: string
+          created_by: string | null
+          html: string
+          id: string
+          organization_id: string | null
+          provider_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          status_reason: string | null
+          subject: string
+          template: string
+          text_body: string | null
+          to_email: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          html: string
+          id?: string
+          organization_id?: string | null
+          provider_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          status_reason?: string | null
+          subject: string
+          template: string
+          text_body?: string | null
+          to_email: string
+        }
+        Update: {
+          association_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          html?: string
+          id?: string
+          organization_id?: string | null
+          provider_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          status_reason?: string | null
+          subject?: string
+          template?: string
+          text_body?: string | null
+          to_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_outbox_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       memberships: {
         Row: {
@@ -170,6 +352,51 @@ export type Database = {
           },
         ]
       }
+      pricing_tiers: {
+        Row: {
+          association_id: string
+          created_at: string
+          currency: string
+          id: string
+          label: string
+          max_orgs: number | null
+          price_cents: number
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          created_at?: string
+          currency?: string
+          id?: string
+          label: string
+          max_orgs?: number | null
+          price_cents: number
+          sort_order: number
+          updated_at?: string
+        }
+        Update: {
+          association_id?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          label?: string
+          max_orgs?: number | null
+          price_cents?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_tiers_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -200,7 +427,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_pricing_tiers: {
+        Args: { p_association_id: string; p_tiers: Json }
+        Returns: {
+          association_id: string
+          created_at: string
+          currency: string
+          id: string
+          label: string
+          max_orgs: number | null
+          price_cents: number
+          sort_order: number
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "pricing_tiers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       app_role:
@@ -208,6 +454,12 @@ export type Database = {
         | "association_admin"
         | "org_admin"
         | "report_viewer"
+      email_status: "queued" | "sent" | "suppressed" | "failed"
+      member_import_status:
+        | "pending_mapping"
+        | "completed"
+        | "superseded"
+        | "failed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -340,6 +592,13 @@ export const Constants = {
         "association_admin",
         "org_admin",
         "report_viewer",
+      ],
+      email_status: ["queued", "sent", "suppressed", "failed"],
+      member_import_status: [
+        "pending_mapping",
+        "completed",
+        "superseded",
+        "failed",
       ],
     },
   },

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/format";
@@ -18,7 +20,15 @@ export default async function AssociationsPage() {
 
   return (
     <>
-      <PageHeader title="Associations" description="Membership associations that distribute the assessment to their members." />
+      <PageHeader
+        title="Associations"
+        description="Membership associations that distribute the assessment to their members."
+        actions={
+          <Link href="/admin/associations/new" className={buttonVariants({ className: "h-9 font-semibold" })}>
+            New association
+          </Link>
+        }
+      />
       <Card className="p-0">
         <Table>
           <TableHeader>
@@ -33,7 +43,11 @@ export default async function AssociationsPage() {
           <TableBody>
             {data.map((a) => (
               <TableRow key={a.id}>
-                <TableCell className="font-medium">{a.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Link href={`/admin/associations/${a.id}`} className="text-primary hover:underline">
+                    {a.name}
+                  </Link>
+                </TableCell>
                 <TableCell className="font-mono text-xs">/join/{a.slug}</TableCell>
                 <TableCell className="text-right tabular-nums">{a.organizations[0]?.count ?? 0}</TableCell>
                 <TableCell>
