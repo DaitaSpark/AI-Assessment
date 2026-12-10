@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
-import { DEMO, deleteAssociation, deleteUserByEmail, expectStatus, loginAs, sql, uniq } from "./helpers";
+import { DEMO, deleteAssociation, deleteUserByEmail, expectStatus, loginAs, open, sql, uniq } from "./helpers";
 
 const name = uniq("E2E Association");
 const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -16,7 +16,7 @@ test("super admin sets up an association end to end", async ({ page }) => {
   await expect(page).toHaveURL(/\/admin$/);
 
   // create
-  await page.goto("/admin/associations/new");
+  await open(page, "/admin/associations/new");
   await page.getByLabel("Association name").fill(name);
   await page.getByLabel("Short name").fill("E2E");
   await page.getByRole("button", { name: "Create association" }).click();
@@ -44,7 +44,7 @@ test("super admin sets up an association end to end", async ({ page }) => {
   await expect(page.getByText("Use a 6-digit hex color")).toBeVisible();
 
   // pricing tiers: defaults (50 free + unlimited) then add a paid capped tier in the middle
-  await page.goto(`${base}/tiers`);
+  await open(page, `${base}/tiers`);
   await expect(page.getByText("Enrollments #1–50 pay $0.00")).toBeVisible();
   await page.getByRole("button", { name: "Add tier" }).click();
   // new tier is unlimited at the end -> error about unreachable tiers
@@ -67,7 +67,7 @@ test("super admin sets up an association end to end", async ({ page }) => {
   expect(tiers.map((t) => [t.max_orgs, t.price_cents])).toEqual([[50, 0], [100, 150000], [null, 300000]]);
 
   // member database upload -> mapping -> import
-  await page.goto(`${base}/members`);
+  await open(page, `${base}/members`);
   await expect(page.getByText(/No member list yet/)).toBeVisible();
   await page.locator('input[type="file"][name="file"]').setInputFiles(path.resolve("supabase/seed-data/ihg-oa-members.csv"));
   await page.getByRole("button", { name: "Upload & map columns" }).click();
@@ -101,7 +101,7 @@ test("super admin sets up an association end to end", async ({ page }) => {
   expect(statuses.map((s) => s.status)).toEqual(["superseded", "completed"]);
 
   // invite an association admin
-  await page.goto(`${base}/admins`);
+  await open(page, `${base}/admins`);
   await page.getByLabel("Full name").fill("Erin Example");
   await page.getByLabel("Email").fill(inviteEmail);
   await page.getByRole("button", { name: "Invite admin" }).click();
@@ -110,7 +110,7 @@ test("super admin sets up an association end to end", async ({ page }) => {
   await expect(page.getByText("Has not signed in yet")).toBeVisible();
 
   // invite is recorded in the outbox (suppressed: no provider / safe mode)
-  await page.goto("/admin/emails");
+  await open(page, "/admin/emails");
   const row = page.getByRole("row").filter({ hasText: inviteEmail });
   await expect(row).toBeVisible();
   await expect(row.getByText("suppressed")).toBeVisible();
@@ -127,6 +127,6 @@ test("super admin sets up an association end to end", async ({ page }) => {
 
 test("association admin cannot reach the admin console", async ({ page }) => {
   await loginAs(page, DEMO.associationAdmin);
-  await page.goto("/admin/associations");
+  await open(page, "/admin/associations");
   await expect(page).toHaveURL(/\/no-access$/);
 });

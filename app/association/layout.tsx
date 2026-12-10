@@ -6,7 +6,10 @@ export const metadata: Metadata = {
   title: { default: "Association portal", template: "%s · Association | DAIta Spark" },
 };
 
-const NAV: NavItem[] = [{ href: "/association", label: "Overview", exact: true }];
+const NAV: NavItem[] = [
+  { href: "/association", label: "Overview", exact: true },
+  { href: "/association/signups", label: "Sign-ups" },
+];
 
 export default async function AssociationLayout({ children }: LayoutProps<"/association">) {
   const { user, associationMemberships } = await requireAssociationAdmin();

@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../lib/supabase/database.types";
 import { parseSpreadsheet, guessMapping } from "../lib/spreadsheet/parse";
 import { MEMBER_GUESSES, buildMemberRows } from "../lib/associations/member-import";
+import { normalizeMemberId, normalizeOrgName } from "../lib/matching/normalize";
+import { DEMO_ORGANIZATION } from "../lib/demo/demo-data";
 
 export type SeedContext = {
   associationId: string;
@@ -76,7 +78,36 @@ async function seedAssociationSetup(db: Db, ctx: SeedContext) {
   }
 }
 
+/** Phase 3: enrollment details for the seeded org (duplicate detection, tier, payment). */
+async function seedEnrollment(db: Db, ctx: SeedContext) {
+  const { data: tier } = await db
+    .from("pricing_tiers")
+    .select("id, price_cents, currency")
+    .eq("association_id", ctx.associationId)
+    .eq("sort_order", 1)
+    .single();
+  const { error } = await db
+    .from("organizations")
+    .update({
+      normalized_name: normalizeOrgName(DEMO_ORGANIZATION.name),
+      member_ref: normalizeMemberId(DEMO_ORGANIZATION.memberRef),
+      primary_email_domain: "rmg.com",
+      tier_id: tier?.id ?? null,
+      amount_due_cents: tier?.price_cents ?? 0,
+      currency: tier?.currency ?? "USD",
+      payment_status: "not_required",
+      status: "active",
+      point_person_name: "Tom Stevens",
+      point_person_title: "VP Operations",
+      point_person_email: "tom.stevens@rmg.com",
+    })
+    .eq("id", ctx.organizationId);
+  check("update org enrollment", error);
+  console.log("  ✓ enrollment details for Richardson Management Group (#1, Founding tier)");
+}
+
 /** Seed steps added by later phases. */
 export async function seedLaterPhases(db: Db, ctx: SeedContext): Promise<void> {
   await seedAssociationSetup(db, ctx);
+  await seedEnrollment(db, ctx);
 }

@@ -16,6 +16,7 @@ export const DEMO = {
 export async function loginAs(page: Page, email: string) {
   await page.context().clearCookies();
   await page.goto("/dev/login");
+  await page.waitForLoadState("networkidle");
   const row = page.locator("form").filter({ hasText: email });
   await row.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/dev/login"));
@@ -57,5 +58,11 @@ export async function deleteUserByEmail(email: string) {
 }
 
 export async function expectStatus(page: Page, text: string | RegExp) {
-  await expect(page.getByRole("status").filter({ hasText: text })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("status").filter({ hasText: text })).toBeVisible();
+}
+
+/** Navigate and wait until the client has hydrated (forms are interactive). */
+export async function open(page: Page, url: string) {
+  await page.goto(url);
+  await page.waitForLoadState("networkidle");
 }

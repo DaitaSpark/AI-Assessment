@@ -6,6 +6,7 @@ export const metadata: Metadata = { title: { default: "Admin console", template:
 
 const NAV: NavItem[] = [
   { href: "/admin", label: "Overview", exact: true },
+  { href: "/admin/signups", label: "Sign-ups" },
   { href: "/admin/associations", label: "Associations" },
   { href: "/admin/organizations", label: "Organizations" },
   { href: "/admin/users", label: "Users & roles" },

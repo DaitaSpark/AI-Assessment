@@ -321,25 +321,76 @@ export type Database = {
       }
       organizations: {
         Row: {
+          activated_at: string | null
+          amount_due_cents: number
           association_id: string
           created_at: string
+          currency: string
+          enrollment_seq: number
           id: string
+          invoice_number: string | null
+          member_ref: string | null
           name: string
+          normalized_name: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          payment_notes: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          point_person_email: string | null
+          point_person_name: string | null
+          point_person_title: string | null
+          primary_email_domain: string | null
+          signup_id: string | null
+          status: Database["public"]["Enums"]["org_status"]
+          tier_id: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          activated_at?: string | null
+          amount_due_cents?: number
           association_id: string
           created_at?: string
+          currency?: string
+          enrollment_seq?: number
           id?: string
+          invoice_number?: string | null
+          member_ref?: string | null
           name: string
+          normalized_name?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_notes?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          point_person_email?: string | null
+          point_person_name?: string | null
+          point_person_title?: string | null
+          primary_email_domain?: string | null
+          signup_id?: string | null
+          status?: Database["public"]["Enums"]["org_status"]
+          tier_id?: string | null
           updated_at?: string
         }
         Update: {
+          activated_at?: string | null
+          amount_due_cents?: number
           association_id?: string
           created_at?: string
+          currency?: string
+          enrollment_seq?: number
           id?: string
+          invoice_number?: string | null
+          member_ref?: string | null
           name?: string
+          normalized_name?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          payment_notes?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          point_person_email?: string | null
+          point_person_name?: string | null
+          point_person_title?: string | null
+          primary_email_domain?: string | null
+          signup_id?: string | null
+          status?: Database["public"]["Enums"]["org_status"]
+          tier_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -348,6 +399,20 @@ export type Database = {
             columns: ["association_id"]
             isOneToOne: false
             referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organizations_signup_fk"
+            columns: ["signup_id"]
+            isOneToOne: false
+            referencedRelation: "signups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organizations_tier_id_fkey"
+            columns: ["tier_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_tiers"
             referencedColumns: ["id"]
           },
         ]
@@ -422,11 +487,160 @@ export type Database = {
         }
         Relationships: []
       }
+      signups: {
+        Row: {
+          association_id: string
+          created_at: string
+          duplicate_of_org_id: string | null
+          email_domain: string | null
+          id: string
+          ip_hash: string | null
+          match_candidates: NonNullable<Json>
+          match_reason: string | null
+          match_score: number | null
+          match_status: Database["public"]["Enums"]["signup_match_status"]
+          matched_member_id: string | null
+          member_id_input: string | null
+          member_ref: string | null
+          normalized_name: string
+          org_name: string
+          organization_id: string | null
+          point_person_email: string
+          point_person_is_submitter: boolean
+          point_person_name: string
+          point_person_title: string | null
+          rejection_reason: string | null
+          review_notes: string | null
+          review_status: Database["public"]["Enums"]["signup_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source: string
+          submitter_email: string
+          submitter_name: string
+          submitter_title: string | null
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          created_at?: string
+          duplicate_of_org_id?: string | null
+          email_domain?: string | null
+          id?: string
+          ip_hash?: string | null
+          match_candidates?: NonNullable<Json>
+          match_reason?: string | null
+          match_score?: number | null
+          match_status: Database["public"]["Enums"]["signup_match_status"]
+          matched_member_id?: string | null
+          member_id_input?: string | null
+          member_ref?: string | null
+          normalized_name: string
+          org_name: string
+          organization_id?: string | null
+          point_person_email: string
+          point_person_is_submitter?: boolean
+          point_person_name: string
+          point_person_title?: string | null
+          rejection_reason?: string | null
+          review_notes?: string | null
+          review_status?: Database["public"]["Enums"]["signup_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          submitter_email: string
+          submitter_name: string
+          submitter_title?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          association_id?: string
+          created_at?: string
+          duplicate_of_org_id?: string | null
+          email_domain?: string | null
+          id?: string
+          ip_hash?: string | null
+          match_candidates?: NonNullable<Json>
+          match_reason?: string | null
+          match_score?: number | null
+          match_status?: Database["public"]["Enums"]["signup_match_status"]
+          matched_member_id?: string | null
+          member_id_input?: string | null
+          member_ref?: string | null
+          normalized_name?: string
+          org_name?: string
+          organization_id?: string | null
+          point_person_email?: string
+          point_person_is_submitter?: boolean
+          point_person_name?: string
+          point_person_title?: string | null
+          rejection_reason?: string | null
+          review_notes?: string | null
+          review_status?: Database["public"]["Enums"]["signup_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source?: string
+          submitter_email?: string
+          submitter_name?: string
+          submitter_title?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signups_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: false
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signups_duplicate_of_org_id_fkey"
+            columns: ["duplicate_of_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signups_matched_member_id_fkey"
+            columns: ["matched_member_id"]
+            isOneToOne: false
+            referencedRelation: "association_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signups_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      enroll_signup: {
+        Args: { p_actor_id?: string; p_signup_id: string }
+        Returns: Json
+      }
+      match_signup_member: {
+        Args: {
+          p_association_id: string
+          p_domain: string
+          p_member_ref: string
+          p_normalized: string
+        }
+        Returns: {
+          match_status: string
+          member_id: string
+          member_row_id: string
+          org_name: string
+          reason: string
+          score: number
+        }[]
+      }
       save_pricing_tiers: {
         Args: { p_association_id: string; p_tiers: Json }
         Returns: {
@@ -447,6 +661,17 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      set_payment_status: {
+        Args: {
+          p_amount_due_cents?: number
+          p_invoice?: string
+          p_method?: Database["public"]["Enums"]["payment_method"]
+          p_notes?: string
+          p_org_id: string
+          p_status: Database["public"]["Enums"]["payment_status"]
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role:
@@ -460,6 +685,22 @@ export type Database = {
         | "completed"
         | "superseded"
         | "failed"
+      org_status: "awaiting_payment" | "active" | "inactive"
+      payment_method: "invoice" | "card"
+      payment_status:
+        | "not_required"
+        | "awaiting_approval"
+        | "invoice_sent"
+        | "paid"
+        | "waived"
+      signup_match_status: "matched" | "fuzzy" | "no_match"
+      signup_review_status:
+        | "pending_review"
+        | "auto_approved"
+        | "approved"
+        | "rejected"
+        | "duplicate"
+        | "enrollment_closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -599,6 +840,24 @@ export const Constants = {
         "completed",
         "superseded",
         "failed",
+      ],
+      org_status: ["awaiting_payment", "active", "inactive"],
+      payment_method: ["invoice", "card"],
+      payment_status: [
+        "not_required",
+        "awaiting_approval",
+        "invoice_sent",
+        "paid",
+        "waived",
+      ],
+      signup_match_status: ["matched", "fuzzy", "no_match"],
+      signup_review_status: [
+        "pending_review",
+        "auto_approved",
+        "approved",
+        "rejected",
+        "duplicate",
+        "enrollment_closed",
       ],
     },
   },
