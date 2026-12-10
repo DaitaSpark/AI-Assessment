@@ -12,6 +12,9 @@ import { AUTO_APPROVAL_ENABLED, type RuleResult } from "@/lib/launch/rules";
 import { formatSurveyDate } from "@/lib/dates";
 import { formatDateTime } from "@/lib/format";
 import { ReviewForm } from "./review-form";
+import { SurveyControls } from "./survey-controls";
+import { ProgressDashboard } from "@/components/org/progress-dashboard";
+import { getProgress } from "@/lib/survey/progress";
 
 export const metadata = { title: "Launch review" };
 
@@ -102,6 +105,25 @@ export default async function LaunchReviewPage({ params }: PageProps<"/admin/lau
               )}
             </CardContent>
           </Card>
+          {(a.status === "scheduled" || a.status === "live" || a.status === "closed") && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading">Survey</CardTitle>
+                {a.launched_at && (
+                  <p className="text-sm text-muted-foreground">
+                    Opened {formatDateTime(a.launched_at)}
+                    {a.closed_at ? ` · closed ${formatDateTime(a.closed_at)}` : ""}
+                  </p>
+                )}
+              </CardHeader>
+              <CardContent className="grid gap-6">
+                {a.status !== "closed" && <SurveyControls assessmentId={a.id} status={a.status} />}
+                {a.status !== "scheduled" && (
+                  <ProgressDashboard progress={await getProgress(a.id)} k={parseSettings(a.organizations.associations?.settings).minRespondentGroupSize} />
+                )}
+              </CardContent>
+            </Card>
+          )}
           {a.approval_status === "pending_review" && (
             <Card>
               <CardHeader>

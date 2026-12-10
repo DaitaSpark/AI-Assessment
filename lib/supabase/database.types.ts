@@ -17,11 +17,16 @@ export type Database = {
       assessments: {
         Row: {
           approval_status: Database["public"]["Enums"]["assessment_approval"]
+          closed_at: string | null
           created_at: string
           id: string
+          instrument_version: string | null
+          launched_at: string | null
           organization_id: string
           proposed_end: string | null
           proposed_start: string | null
+          reminder_days: number[]
+          reminder_days_before_close: number
           review_notes: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -34,11 +39,16 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approval_status?: Database["public"]["Enums"]["assessment_approval"]
+          closed_at?: string | null
           created_at?: string
           id?: string
+          instrument_version?: string | null
+          launched_at?: string | null
           organization_id: string
           proposed_end?: string | null
           proposed_start?: string | null
+          reminder_days?: number[]
+          reminder_days_before_close?: number
           review_notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -50,11 +60,16 @@ export type Database = {
         }
         Update: {
           approval_status?: Database["public"]["Enums"]["assessment_approval"]
+          closed_at?: string | null
           created_at?: string
           id?: string
+          instrument_version?: string | null
+          launched_at?: string | null
           organization_id?: string
           proposed_end?: string | null
           proposed_start?: string | null
+          reminder_days?: number[]
+          reminder_days_before_close?: number
           review_notes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -739,11 +754,160 @@ export type Database = {
           },
         ]
       }
+      survey_invitations: {
+        Row: {
+          assessment_id: string
+          completed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          last_reminded_at: string | null
+          opened_at: string | null
+          organization_id: string
+          person_id: string | null
+          reminder_count: number
+          sent_at: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["invitation_status"]
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          completed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          last_reminded_at?: string | null
+          opened_at?: string | null
+          organization_id: string
+          person_id?: string | null
+          reminder_count?: number
+          sent_at?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          assessment_id?: string
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          last_reminded_at?: string | null
+          opened_at?: string | null
+          organization_id?: string
+          person_id?: string | null
+          reminder_count?: number
+          sent_at?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_invitations_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_invitations_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          assessment_id: string
+          completed_at: string | null
+          id: string
+          instrument_version: string
+          is_field: boolean | null
+          location: string | null
+          organization_id: string
+          respondent_key: string
+          role_level: Database["public"]["Enums"]["role_level"] | null
+          started_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          assessment_id: string
+          completed_at?: string | null
+          id?: string
+          instrument_version: string
+          is_field?: boolean | null
+          location?: string | null
+          organization_id: string
+          respondent_key: string
+          role_level?: Database["public"]["Enums"]["role_level"] | null
+          started_at?: string
+          updated_at?: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          assessment_id?: string
+          completed_at?: string | null
+          id?: string
+          instrument_version?: string
+          is_field?: boolean | null
+          location?: string | null
+          organization_id?: string
+          respondent_key?: string
+          role_level?: Database["public"]["Enums"]["role_level"] | null
+          started_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      assessment_progress: {
+        Args: { p_assessment_id: string }
+        Returns: {
+          completed: number
+          dimension: string
+          group_key: string
+          invited: number
+          started: number
+          suppressed: boolean
+        }[]
+      }
       enroll_signup: {
         Args: { p_actor_id?: string; p_signup_id: string }
         Returns: Json
@@ -768,11 +932,16 @@ export type Database = {
         Args: { p_end: string; p_organization_id: string; p_start: string }
         Returns: {
           approval_status: Database["public"]["Enums"]["assessment_approval"]
+          closed_at: string | null
           created_at: string
           id: string
+          instrument_version: string | null
+          launched_at: string | null
           organization_id: string
           proposed_end: string | null
           proposed_start: string | null
+          reminder_days: number[]
+          reminder_days_before_close: number
           review_notes: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -793,11 +962,16 @@ export type Database = {
         Args: { p_assessment_id: string; p_decision: string; p_notes?: string }
         Returns: {
           approval_status: Database["public"]["Enums"]["assessment_approval"]
+          closed_at: string | null
           created_at: string
           id: string
+          instrument_version: string | null
+          launched_at: string | null
           organization_id: string
           proposed_end: string | null
           proposed_start: string | null
+          reminder_days: number[]
+          reminder_days_before_close: number
           review_notes: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -864,6 +1038,14 @@ export type Database = {
         | "closed"
         | "cancelled"
       email_status: "queued" | "sent" | "suppressed" | "failed"
+      invitation_status:
+        | "pending"
+        | "sent"
+        | "opened"
+        | "started"
+        | "completed"
+        | "bounced"
+        | "opted_out"
       member_import_status:
         | "pending_mapping"
         | "completed"
@@ -1041,6 +1223,15 @@ export const Constants = {
         "cancelled",
       ],
       email_status: ["queued", "sent", "suppressed", "failed"],
+      invitation_status: [
+        "pending",
+        "sent",
+        "opened",
+        "started",
+        "completed",
+        "bounced",
+        "opted_out",
+      ],
       member_import_status: [
         "pending_mapping",
         "completed",

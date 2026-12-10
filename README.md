@@ -49,6 +49,6 @@ npm run dev                     # http://localhost:3000
 2. **Environment variables**: copy every key from `.env.local` **except** `ENABLE_DEV_LOGIN` and `SUPABASE_DB_URL`. Set `NEXT_PUBLIC_SITE_URL` to the Vercel URL (e.g. `https://ai-assessment.vercel.app`).
 3. Deploy.
 4. Supabase dashboard → Authentication → URL Configuration: set **Site URL** to the Vercel URL and add `https://<your-vercel-domain>/**` to **Redirect URLs**.
-5. Scheduled jobs (survey launch, reminders, close) run from `vercel.json` crons and authenticate with `CRON_SECRET`.
+5. Scheduled jobs (survey launch, invitations, reminders, close) run from the `vercel.json` cron (`/api/cron/survey`, hourly) and authenticate with `CRON_SECRET`. Note: Vercel's **Hobby** plan only allows daily crons — on Hobby change the schedule to `0 13 * * *` (daily, ~9 AM Eastern) or use the Pro plan for hourly. Super Admins can also press **Run scheduler now** on any launch page.
 
 Before real users: set up **Resend** with a verified daitaspark.com sending domain (`RESEND_API_KEY`, `EMAIL_FROM`), configure Supabase Auth to send through Resend SMTP, and create a separate **production** Supabase project.
