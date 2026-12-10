@@ -106,8 +106,53 @@ async function seedEnrollment(db: Db, ctx: SeedContext) {
   console.log("  ✓ enrollment details for Richardson Management Group (#1, Founding tier)");
 }
 
+/** Phase 4: a realistic demo roster for Richardson Management Group. */
+const DEMO_ROSTER: [string, string, string, "executive" | "senior_leader" | "manager" | "frontline", string, boolean, boolean][] = [
+  // name, title, email, role level, location, field?, can view report?
+  ["Tom Stevens", "VP Operations", "tom.stevens@rmg.com", "senior_leader", "Corporate HQ (Atlanta)", false, true],
+  ["Dana Richardson", "CEO", "dana.richardson@rmg.com", "executive", "Corporate HQ (Atlanta)", false, true],
+  ["Marcus Bell", "CFO", "marcus.bell@rmg-demo.example.com", "executive", "Corporate HQ (Atlanta)", false, false],
+  ["Priya Natarajan", "COO", "priya.natarajan@rmg-demo.example.com", "executive", "Corporate HQ (Atlanta)", false, false],
+  ["Owen Clarke", "Director of Revenue", "owen.clarke@rmg-demo.example.com", "senior_leader", "Corporate HQ (Atlanta)", false, false],
+  ["Grace Kim", "Director of Sales", "grace.kim@rmg-demo.example.com", "senior_leader", "Corporate HQ (Atlanta)", false, false],
+  ["Luis Ortega", "General Manager", "luis.ortega@rmg-demo.example.com", "manager", "Holiday Inn Express Savannah", true, false],
+  ["Hannah Price", "Front Desk Supervisor", "hannah.price@rmg-demo.example.com", "frontline", "Holiday Inn Express Savannah", true, false],
+  ["Jamal Wright", "General Manager", "jamal.wright@rmg-demo.example.com", "manager", "Crowne Plaza Charlotte", true, false],
+  ["Sofia Rossi", "Guest Services Agent", "sofia.rossi.home@gmail-demo.example.com", "frontline", "Crowne Plaza Charlotte", true, false],
+  ["Ben Carter", "Director of Operations", "ben.carter@rmg-demo.example.com", "manager", "Crowne Plaza Charlotte", true, false],
+  ["Aisha Mohammed", "General Manager", "aisha.mohammed@rmg-demo.example.com", "manager", "Staybridge Suites Nashville", true, false],
+  ["Ethan Brooks", "Maintenance Lead", "ethan.brooks@rmg-demo.example.com", "frontline", "Staybridge Suites Nashville", true, false],
+  ["Mei Chen", "Sales Manager", "mei.chen@rmg-demo.example.com", "manager", "Staybridge Suites Nashville", true, false],
+];
+
+async function seedRoster(db: Db, ctx: SeedContext) {
+  const { data: profiles } = await db
+    .from("profiles")
+    .select("id, email")
+    .in("email", DEMO_ROSTER.map((r) => r[2]));
+  const userByEmail = new Map((profiles ?? []).map((p) => [p.email, p.id]));
+  const { error } = await db.from("people").upsert(
+    DEMO_ROSTER.map(([full_name, title, email, role_level, location, is_field, can_view_report]) => ({
+      organization_id: ctx.organizationId,
+      full_name,
+      title,
+      email,
+      role_level,
+      location,
+      is_field,
+      can_view_report,
+      // Board-style viewer who doesn't take the survey (§12.7) would set is_participant false.
+      user_id: userByEmail.get(email) ?? null,
+    })),
+    { onConflict: "organization_id,email", ignoreDuplicates: true },
+  );
+  check("seed roster", error);
+  console.log(`  ✓ demo roster for Richardson Management Group (${DEMO_ROSTER.length} people)`);
+}
+
 /** Seed steps added by later phases. */
 export async function seedLaterPhases(db: Db, ctx: SeedContext): Promise<void> {
   await seedAssociationSetup(db, ctx);
   await seedEnrollment(db, ctx);
+  await seedRoster(db, ctx);
 }

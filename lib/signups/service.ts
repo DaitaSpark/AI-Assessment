@@ -33,7 +33,7 @@ type EnrollResult = {
   point_person_email?: string | null;
 };
 
-type Association = { id: string; name: string; slug: string; branding: EmailBranding & { shortName: string } };
+export type Association = { id: string; name: string; slug: string; branding: EmailBranding & { shortName: string } };
 
 const MAX_SIGNUPS_PER_IP_PER_HOUR = 10;
 
@@ -43,7 +43,7 @@ export function hashIp(ip: string | null): string | null {
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 
-async function loadAssociation(id: string): Promise<Association> {
+export async function loadAssociation(id: string): Promise<Association> {
   const db = createAdminClient();
   const { data, error } = await db.from("associations").select("id, name, slug, branding").eq("id", id).single();
   if (error) throw new Error(error.message);
@@ -56,7 +56,7 @@ async function loadAssociation(id: string): Promise<Association> {
   };
 }
 
-async function platformAdminEmails(): Promise<string[]> {
+export async function platformAdminEmails(): Promise<string[]> {
   const db = createAdminClient();
   const { data } = await db.from("memberships").select("user_id").eq("role", "super_admin");
   const ids = (data ?? []).map((m) => m.user_id);
@@ -322,13 +322,29 @@ export async function onboardOrganization(orgId: string, actorId: string | null)
   const db = createAdminClient();
   const { data: org, error } = await db
     .from("organizations")
-    .select("id, name, association_id, status, point_person_name, point_person_email")
+    .select("id, name, association_id, status, point_person_name, point_person_title, point_person_email")
     .eq("id", orgId)
     .single();
   if (error) throw new Error(error.message);
   if (org.status !== "active" || !org.point_person_email) return;
 
   const userId = await ensureAuthUser(org.point_person_email, org.point_person_name);
+
+  // Put the point person on the roster (as a report viewer, §7) so they only
+  // need to review their own details. Role level/corporate are best guesses.
+  await db.from("people").upsert(
+    {
+      organization_id: orgId,
+      full_name: org.point_person_name || org.point_person_email,
+      title: org.point_person_title || "Point person",
+      email: org.point_person_email.toLowerCase(),
+      role_level: "senior_leader",
+      is_field: false,
+      can_view_report: true,
+      user_id: userId,
+    },
+    { onConflict: "organization_id,email", ignoreDuplicates: true },
+  );
   const { data: existing } = await db
     .from("memberships")
     .select("id")

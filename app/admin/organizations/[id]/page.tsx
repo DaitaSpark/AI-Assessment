@@ -7,7 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, formatMoney, ROLE_LABELS } from "@/lib/format";
 import { ORG_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/payments/labels";
 import { PaymentForm } from "./payment-form";
-import { resendPointPersonInvite } from "../actions";
+import { removeOrgMembership, resendPointPersonInvite } from "../actions";
+import { AddAdminForm } from "./add-admin-form";
+import { ApprovalBadge, AssessmentStatusBadge } from "@/components/org/assessment-status";
+import { formatSurveyDate } from "@/lib/dates";
 
 export default async function AdminOrganizationPage({ params }: PageProps<"/admin/organizations/[id]">) {
   const { id } = await params;
@@ -20,7 +23,7 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
     .maybeSingle();
   if (!o) notFound();
 
-  const [{ data: memberships }, { data: audit }] = await Promise.all([
+  const [{ data: memberships }, { data: audit }, { count: rosterCount }, { data: assessments }] = await Promise.all([
     supabase.from("memberships").select("id, user_id, role").eq("organization_id", id),
     supabase
       .from("audit_log")
@@ -29,6 +32,8 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
       .eq("entity_id", id)
       .order("at", { ascending: false })
       .limit(20),
+    supabase.from("people").select("id", { count: "exact", head: true }).eq("organization_id", id),
+    supabase.from("assessments").select("id, approval_status, status, proposed_start, proposed_end").eq("organization_id", id).order("created_at", { ascending: false }),
   ]);
   const userIds = [...new Set([...(memberships ?? []).map((m) => m.user_id), ...(audit ?? []).map((a) => a.actor_user_id).filter(Boolean) as string[]])];
   const { data: profiles } = userIds.length ? await supabase.from("profiles").select("id, email, full_name").in("id", userIds) : { data: [] };
@@ -65,7 +70,17 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
                 {(memberships ?? []).map((m) => (
                   <div key={m.id} className="flex items-center justify-between rounded-lg border px-3 py-2">
                     <span>{who.get(m.user_id)?.email ?? m.user_id}</span>
-                    <Badge variant="outline">{ROLE_LABELS[m.role]}</Badge>
+                    <span className="flex items-center gap-2">
+                      <Badge variant="outline">{ROLE_LABELS[m.role]}</Badge>
+                      {(m.role !== "org_admin" || (memberships ?? []).filter((x) => x.role === "org_admin").length > 1) && (
+                        <form action={removeOrgMembership}>
+                          <input type="hidden" name="membershipId" value={m.id} />
+                          <button type="submit" className="text-xs font-semibold text-destructive hover:underline" aria-label={`Remove ${who.get(m.user_id)?.email ?? "user"} access`}>
+                            Remove
+                          </button>
+                        </form>
+                      )}
+                    </span>
                   </div>
                 ))}
                 {(memberships ?? []).length === 0 && (
@@ -84,6 +99,37 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
                   </button>
                 </form>
               )}
+            </CardContent>
+          </Card>
+          {o.status === "active" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading">Add an organization admin</CardTitle>
+                <CardDescription>Organizations can have more than one admin. Check the box to hand off the point-person role.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <AddAdminForm orgId={o.id} />
+              </CardContent>
+            </Card>
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-heading">Roster & survey</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-2 text-sm">
+              <p>
+                {rosterCount ?? 0} people on the roster
+              </p>
+              {assessments?.map((a) => (
+                <Link key={a.id} href={`/admin/launches/${a.id}`} className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 hover:bg-muted/40">
+                  <ApprovalBadge value={a.approval_status} />
+                  <AssessmentStatusBadge value={a.status} />
+                  <span>
+                    {formatSurveyDate(a.proposed_start)} – {formatSurveyDate(a.proposed_end)}
+                  </span>
+                </Link>
+              ))}
+              {!assessments?.length && <p className="text-muted-foreground">No survey dates proposed yet.</p>}
             </CardContent>
           </Card>
           <Card>

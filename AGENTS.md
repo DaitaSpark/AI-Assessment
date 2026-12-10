@@ -215,6 +215,7 @@ Representation coverage widget: counts by corporate/field, location, role level;
   - Dark mode supported via theme tokens (light is default).
 
 <!-- BEGIN:nextjs-agent-rules -->
+- **2026-12-10** Org portal (Phase 4): roster lives in `people` (unique email per org; status/user_id are system-managed by trigger). "Can view final report" creates/removes a `report_viewer` membership (server-side sync). Survey windows go through `propose_assessment_window` / `review_assessment` RPCs only (no direct writes, so approval can't be self-granted). Launch auto-approval rules are evaluated and shown to the reviewer but **off** (§12.10). PROVISIONAL: survey dates are US Eastern; opens 9:00 AM on the start date, closes 11:59 PM on the end date; window ≤ 90 days. Roster is frozen while a survey is live. Super Admin can add org admins and hand off the point-person role (§12.1).
 
 ## This is NOT the Next.js you know
 

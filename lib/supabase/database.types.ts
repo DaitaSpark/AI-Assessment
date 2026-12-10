@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      assessments: {
+        Row: {
+          approval_status: Database["public"]["Enums"]["assessment_approval"]
+          created_at: string
+          id: string
+          organization_id: string
+          proposed_end: string | null
+          proposed_start: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rule_check: Json | null
+          status: Database["public"]["Enums"]["assessment_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_status?: Database["public"]["Enums"]["assessment_approval"]
+          created_at?: string
+          id?: string
+          organization_id: string
+          proposed_end?: string | null
+          proposed_start?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rule_check?: Json | null
+          status?: Database["public"]["Enums"]["assessment_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approval_status?: Database["public"]["Enums"]["assessment_approval"]
+          created_at?: string
+          id?: string
+          organization_id?: string
+          proposed_end?: string | null
+          proposed_start?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rule_check?: Json | null
+          status?: Database["public"]["Enums"]["assessment_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       association_member_imports: {
         Row: {
           association_id: string
@@ -417,6 +477,69 @@ export type Database = {
           },
         ]
       }
+      people: {
+        Row: {
+          can_view_report: boolean
+          created_at: string
+          created_by: string | null
+          email: string
+          full_name: string
+          id: string
+          is_field: boolean
+          is_participant: boolean
+          location: string
+          organization_id: string
+          role_level: Database["public"]["Enums"]["role_level"]
+          status: Database["public"]["Enums"]["person_status"]
+          title: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          can_view_report?: boolean
+          created_at?: string
+          created_by?: string | null
+          email: string
+          full_name: string
+          id?: string
+          is_field: boolean
+          is_participant?: boolean
+          location?: string
+          organization_id: string
+          role_level: Database["public"]["Enums"]["role_level"]
+          status?: Database["public"]["Enums"]["person_status"]
+          title: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          can_view_report?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          is_field?: boolean
+          is_participant?: boolean
+          location?: string
+          organization_id?: string
+          role_level?: Database["public"]["Enums"]["role_level"]
+          status?: Database["public"]["Enums"]["person_status"]
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "people_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pricing_tiers: {
         Row: {
           association_id: string
@@ -641,6 +764,56 @@ export type Database = {
           score: number
         }[]
       }
+      propose_assessment_window: {
+        Args: { p_end: string; p_organization_id: string; p_start: string }
+        Returns: {
+          approval_status: Database["public"]["Enums"]["assessment_approval"]
+          created_at: string
+          id: string
+          organization_id: string
+          proposed_end: string | null
+          proposed_start: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rule_check: Json | null
+          status: Database["public"]["Enums"]["assessment_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assessments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      review_assessment: {
+        Args: { p_assessment_id: string; p_decision: string; p_notes?: string }
+        Returns: {
+          approval_status: Database["public"]["Enums"]["assessment_approval"]
+          created_at: string
+          id: string
+          organization_id: string
+          proposed_end: string | null
+          proposed_start: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rule_check: Json | null
+          status: Database["public"]["Enums"]["assessment_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assessments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       save_pricing_tiers: {
         Args: { p_association_id: string; p_tiers: Json }
         Returns: {
@@ -679,6 +852,17 @@ export type Database = {
         | "association_admin"
         | "org_admin"
         | "report_viewer"
+      assessment_approval:
+        | "draft"
+        | "pending_review"
+        | "approved"
+        | "changes_requested"
+      assessment_status:
+        | "planning"
+        | "scheduled"
+        | "live"
+        | "closed"
+        | "cancelled"
       email_status: "queued" | "sent" | "suppressed" | "failed"
       member_import_status:
         | "pending_mapping"
@@ -693,6 +877,15 @@ export type Database = {
         | "invoice_sent"
         | "paid"
         | "waived"
+      person_status:
+        | "not_invited"
+        | "invited"
+        | "opened"
+        | "started"
+        | "completed"
+        | "bounced"
+        | "opted_out"
+      role_level: "executive" | "senior_leader" | "manager" | "frontline"
       signup_match_status: "matched" | "fuzzy" | "no_match"
       signup_review_status:
         | "pending_review"
@@ -834,6 +1027,19 @@ export const Constants = {
         "org_admin",
         "report_viewer",
       ],
+      assessment_approval: [
+        "draft",
+        "pending_review",
+        "approved",
+        "changes_requested",
+      ],
+      assessment_status: [
+        "planning",
+        "scheduled",
+        "live",
+        "closed",
+        "cancelled",
+      ],
       email_status: ["queued", "sent", "suppressed", "failed"],
       member_import_status: [
         "pending_mapping",
@@ -850,6 +1056,16 @@ export const Constants = {
         "paid",
         "waived",
       ],
+      person_status: [
+        "not_invited",
+        "invited",
+        "opened",
+        "started",
+        "completed",
+        "bounced",
+        "opted_out",
+      ],
+      role_level: ["executive", "senior_leader", "manager", "frontline"],
       signup_match_status: ["matched", "fuzzy", "no_match"],
       signup_review_status: [
         "pending_review",
