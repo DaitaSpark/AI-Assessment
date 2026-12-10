@@ -27,6 +27,7 @@ export default async function AssociationAdminLayout({ children, params }: Layou
           { href: `${base}/members`, label: "Member database" },
           { href: `${base}/tiers`, label: "Pricing tiers" },
           { href: `${base}/admins`, label: "Association admins" },
+          { href: `${base}/results`, label: "Aggregate results" },
         ]}
       />
       {children}

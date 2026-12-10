@@ -6,6 +6,8 @@ import { requireSuperAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { generateDraftReport, notifyReportReleased } from "@/lib/report/service";
 import { logAudit } from "@/lib/audit";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { recomputeAssociationAggregate } from "@/lib/aggregates/service";
 import type { ActionState } from "@/lib/forms";
 
 const textSchema = z.object({
@@ -54,6 +56,13 @@ export async function setReportRelease(_prev: ActionState, formData: FormData): 
   }
   await logAudit({ actorUserId: user.id, action: release ? "report.release" : "report.withdraw", entity: "reports", entityId: reportId, organizationId: data.organization_id });
   if (release) await notifyReportReleased(reportId, user.id);
+  // Keep the association's aggregate in step (released reports only).
+  try {
+    const { data: org } = await createAdminClient().from("organizations").select("association_id").eq("id", data.organization_id).single();
+    if (org) await recomputeAssociationAggregate(org.association_id, user.id);
+  } catch (e) {
+    console.error("[reports] aggregate recompute failed", e);
+  }
   revalidatePath(`/admin/reports/${reportId}`);
   revalidatePath("/admin/reports");
   return { ok: true, message: release ? "Released — the organization's admins and report viewers have been emailed." : "Report withdrawn from the organization portal." };

@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { QUESTIONS, type Answers } from "@/lib/survey/instrument";
 import { ROLE_LEVEL_LABELS, type RoleLevel } from "@/lib/roster/schema";
-import type { ReportContent, ReportGroup } from "@/lib/report/types";
+import type { AggregateContent, ReportContent, ReportGroup } from "@/lib/report/types";
 
 /**
  * Assessment methodology (scoring + report derivation).
@@ -148,5 +148,94 @@ export function generateReportContent(input: Input): ReportContent {
     choices,
     comments,
     notes,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Association aggregates (§8). Each organization counts equally toward the
+// headline scores; pooled breakdowns need at least kOrg contributing
+// organizations AND kResp respondents per group. No comments, no locations
+// (locations identify organizations), no per-organization values.
+// ---------------------------------------------------------------------------
+export type AggregateOrgInput = { invited: number; responses: ScoredResponse[] };
+
+export function generateAggregateContent(input: {
+  associationName: string;
+  orgs: AggregateOrgInput[];
+  minOrgGroupSize: number;
+  minRespondentGroupSize: number;
+  now?: Date;
+}): AggregateContent {
+  const kOrg = input.minOrgGroupSize;
+  const kResp = input.minRespondentGroupSize;
+  const orgs = input.orgs.filter((o) => o.responses.length > 0);
+
+  const orgOverall = orgs.map((o) => mean(o.responses.map(respondentScore).filter((x): x is number => x !== null))).filter((x): x is number => x !== null);
+  const overall = round(mean(orgOverall));
+
+  const sectionScores = sections.map((s) => {
+    const qs = likertQs.filter((q) => q.section === s);
+    const perOrg = orgs
+      .map((o) => mean(o.responses.flatMap((r) => qs.map((q) => r.answers[q.id]).filter((v): v is number => typeof v === "number")).map(toScore)))
+      .filter((x): x is number => x !== null);
+    return { key: s.toLowerCase().replace(/\W+/g, "-"), title: s, score: round(mean(perOrg)) };
+  });
+
+  const pooled = (keyOf: (r: ScoredResponse) => string, labelOf: (k: string) => string) => {
+    const groups = new Map<string, { orgs: Set<number>; rs: ScoredResponse[] }>();
+    orgs.forEach((o, i) =>
+      o.responses.forEach((r) => {
+        const k = keyOf(r);
+        const g = groups.get(k) ?? { orgs: new Set<number>(), rs: [] };
+        g.orgs.add(i);
+        g.rs.push(r);
+        groups.set(k, g);
+      }),
+    );
+    const out: AggregateContent["breakdowns"][number]["groups"] = [];
+    let hidden = 0;
+    for (const [key, g] of groups) {
+      if (g.orgs.size >= kOrg && g.rs.length >= kResp) {
+        out.push({ key, label: labelOf(key), orgs: g.orgs.size, n: g.rs.length, score: round(mean(g.rs.map(respondentScore).filter((x): x is number => x !== null))) });
+      } else hidden++;
+    }
+    out.sort((a, b) => (b.n ?? 0) - (a.n ?? 0));
+    if (hidden) out.push({ key: "hidden", label: `${hidden} smaller ${hidden === 1 ? "group" : "groups"} not shown`, orgs: null, n: null, score: null });
+    return out;
+  };
+
+  const all = orgs.flatMap((o) => o.responses);
+  const choices = QUESTIONS.filter((q) => q.type === "choice").map((q) => {
+    const vals = all.map((r) => r.answers[q.id]).filter((v) => v !== undefined);
+    return {
+      questionId: q.id,
+      prompt: q.prompt,
+      options: q.options.map((o) => ({ label: o.label, pct: vals.length ? Math.round((vals.filter((v) => v === o.value).length / vals.length) * 100) : 0 })),
+    };
+  });
+
+  const rates = input.orgs.filter((o) => o.invited > 0).map((o) => o.responses.length / o.invited);
+  return {
+    version: 1,
+    methodologyVersion: METHODOLOGY_VERSION,
+    placeholder: METHODOLOGY_IS_PLACEHOLDER,
+    computedAt: (input.now ?? new Date()).toISOString(),
+    associationName: input.associationName,
+    orgCount: orgs.length,
+    respondentCount: all.length,
+    avgResponseRate: rates.length ? Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 100) : 0,
+    minOrgGroupSize: kOrg,
+    minRespondentGroupSize: kResp,
+    overall: { score: orgs.length ? overall : null, band: orgs.length ? band(overall) : null },
+    sections: sectionScores,
+    breakdowns: [
+      { dimension: "role_level", title: "By role level", groups: pooled((r) => r.role_level ?? "unknown", (k) => ROLE_LEVEL_LABELS[k as RoleLevel] ?? "Not specified") },
+      { dimension: "workplace", title: "Corporate vs. field", groups: pooled((r) => (r.is_field ? "field" : "corporate"), (k) => (k === "field" ? "Field / property" : "Corporate")) },
+    ],
+    choices,
+    notes: [
+      "PLACEHOLDER: questions and scoring are samples until the final methodology is supplied.",
+      `Each organization counts equally. Results include only organizations whose reports have been released, and appear only when at least ${kOrg} organizations are included.`,
+    ],
   };
 }

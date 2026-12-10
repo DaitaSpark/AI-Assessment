@@ -89,6 +89,51 @@ export type Database = {
           },
         ]
       }
+      association_aggregates: {
+        Row: {
+          association_id: string
+          computed_at: string
+          content: NonNullable<Json>
+          id: string
+          methodology_version: string
+          min_org_group_size: number
+          org_count: number
+          respondent_count: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          association_id: string
+          computed_at?: string
+          content: NonNullable<Json>
+          id?: string
+          methodology_version: string
+          min_org_group_size: number
+          org_count: number
+          respondent_count: number
+          updated_at?: string
+        }
+        Update: {
+          association_id?: string
+          computed_at?: string
+          content?: NonNullable<Json>
+          id?: string
+          methodology_version?: string
+          min_org_group_size?: number
+          org_count?: number
+          respondent_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "association_aggregates_association_id_fkey"
+            columns: ["association_id"]
+            isOneToOne: true
+            referencedRelation: "associations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       association_member_imports: {
         Row: {
           association_id: string
@@ -973,6 +1018,19 @@ export type Database = {
           invited: number
           started: number
           suppressed: boolean
+        }[]
+      }
+      association_stats: {
+        Args: { p_association_id: string }
+        Returns: {
+          active: number
+          awaiting_payment: number
+          enrolled: number
+          min_org_group_size: number
+          reports_released: number
+          surveys_closed: number
+          surveys_live: number
+          surveys_scheduled: number
         }[]
       }
       enroll_signup: {

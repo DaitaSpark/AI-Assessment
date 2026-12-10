@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 const NAV: NavItem[] = [
   { href: "/association", label: "Overview", exact: true },
   { href: "/association/signups", label: "Sign-ups" },
+  { href: "/association/results", label: "Results" },
 ];
 
 export default async function AssociationLayout({ children }: LayoutProps<"/association">) {

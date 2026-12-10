@@ -14,6 +14,7 @@ import { validateTiers, type Tier } from "@/lib/pricing/tiers";
 import { ensureAuthUser } from "@/lib/users";
 import { sendEmail } from "@/lib/email/send";
 import { logAudit } from "@/lib/audit";
+import { recomputeAssociationAggregate } from "@/lib/aggregates/service";
 import { env } from "@/lib/env";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -436,3 +437,15 @@ export async function removeAssociationAdmin(formData: FormData) {
   revalidatePath(`/admin/associations/${associationId}/admins`);
 }
 
+
+export async function recomputeAggregate(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { user } = await requireSuperAdmin();
+  const id = z.string().uuid().parse(formData.get("associationId"));
+  try {
+    const c = await recomputeAssociationAggregate(id, user.id);
+    revalidatePath(`/admin/associations/${id}/results`);
+    return { ok: true, message: `Recomputed from ${c.orgCount} organizations (${c.respondentCount} respondents).` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
