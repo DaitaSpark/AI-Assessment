@@ -21,7 +21,7 @@ Overnight build started 2026-12-09. Phases per AGENTS.md §13.
 ## What needs you
 1. **Survey questions** (`lib/survey/instrument.ts`) and **scoring methodology** (`lib/methodology/index.ts`) — both are clearly-labeled placeholders.
 2. **Resend** — verified daitaspark.com sending domain → `RESEND_API_KEY`, `EMAIL_FROM`; then set `EMAIL_SAFE_MODE=false` in production. Until then every email is recorded in Admin → Email outbox but not delivered (except to daitaspark.com once a key exists).
-3. **Vercel deploy** — steps in README (note: Hobby plan = daily cron only).
+3. ~~Vercel deploy~~ **Done on Render (2026-12-10):** https://ai-assessment-36x6.onrender.com (web + hourly scheduler cron, both verified; uses the **dev** Supabase project). Before real users: **rotate** the dev `SUPABASE_SECRET_KEY` and `CRON_SECRET` (they were shown in a screenshot), and add the Render URL as Supabase **Site URL** once localhost is no longer the main target.
 4. **Production Supabase project** — separate from dev; I'll need your go-ahead before touching it.
 5. **Stripe** (optional) — keys + webhook per README.
 6. Review the PROVISIONAL decisions in AGENTS.md §12 and §15 (e.g. survey dates in US Eastern time, reminders day 3/7/close-2, auto-approval off, comments hidden unless included).
