@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,9 +31,14 @@ export default async function JoinPage({ params }: PageProps<"/join/[slug]">) {
             {short}
           </span>
         )}
-        <span className="flex items-center gap-2 text-xs text-muted-foreground">
-          in partnership with <Logo className="h-8" />
-        </span>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            in partnership with <Logo className="h-8" />
+          </span>
+          <Link href="/login" className="text-sm font-medium hover:underline" style={{ color }}>
+            Already registered? Sign in
+          </Link>
+        </div>
       </header>
 
       <section className="mx-auto grid w-full max-w-5xl gap-10 px-6 pb-16 lg:grid-cols-[1fr_1.1fr]">
@@ -75,6 +81,12 @@ export default async function JoinPage({ params }: PageProps<"/join/[slug]">) {
             )}
           </CardContent>
         </Card>
+        <p className="text-center text-sm text-muted-foreground lg:col-start-2">
+          Your organization already registered?{" "}
+          <Link href="/login" className="font-semibold hover:underline" style={{ color }}>
+            Sign in to your portal
+          </Link>
+        </p>
       </section>
     </main>
   );

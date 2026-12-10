@@ -40,6 +40,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </p>
           )}
           <LoginForm next={next} />
+          <p className="text-center text-sm text-muted-foreground">
+            New here?{" "}
+            <Link href="/join" className="font-semibold text-primary hover:underline">
+              Register your organization
+            </Link>
+          </p>
           {isDevLoginEnabled() && (
             <p className="text-center text-xs text-muted-foreground">
               Development:{" "}

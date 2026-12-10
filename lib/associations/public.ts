@@ -19,3 +19,21 @@ export const getPublicAssociation = cache(async (slug: string) => {
   if (!data) return null;
   return { id: data.id, name: data.name, slug: data.slug, isActive: data.is_active, branding: parseBranding(data.branding) };
 });
+
+/**
+ * Public list of associations open for enrollment, for the /join chooser.
+ * Returns only public-safe display fields (name, slug, short name, logo, color).
+ */
+export const listPublicAssociations = cache(async () => {
+  const db = createAdminClient();
+  const { data, error } = await db
+    .from("associations")
+    .select("name, slug, branding")
+    .eq("is_active", true)
+    .order("name");
+  if (error) throw new Error(`Could not load associations: ${error.message}`);
+  return (data ?? []).map((a) => {
+    const b = parseBranding(a.branding);
+    return { name: a.name, slug: a.slug, shortName: b.shortName, logoUrl: b.logoUrl, color: b.primaryColor };
+  });
+});

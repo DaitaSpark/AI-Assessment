@@ -29,13 +29,19 @@ export default async function Home() {
             A confidential assessment of your leadership team and field operations, delivered
             through your membership association.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/login" className={buttonVariants({ className: "h-11 px-6 font-bold" })}>
-              Sign in to your portal
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href="/join" className={buttonVariants({ className: "h-11 px-6 font-bold" })}>
+              Register your organization
             </Link>
+            <span className="text-sm text-muted-foreground">
+              Already registered?{" "}
+              <Link href="/login" className="font-semibold text-primary hover:underline">
+                Sign in
+              </Link>
+            </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Joining through your association? Use the sign-up link in your association&apos;s email.
+            Taking the survey? Use the personal link in your invitation email. No sign-in needed.
           </p>
         </div>
         <div className="rounded-[28px] bg-gradient-to-br from-[#202a64] via-[#6733bd] to-[#a13bd9] p-9 text-white shadow-2xl">
