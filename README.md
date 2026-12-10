@@ -44,7 +44,17 @@ npm run dev                     # http://localhost:3000
 - Access helpers live in the non-exposed `private` schema.
 - `audit_log` is append-only; admin-table changes are logged by triggers with the acting user.
 
-## Deploying to Vercel (about 10 minutes)
+## Deploying to Render (current host)
+The repo includes a Render Blueprint, [render.yaml](render.yaml). It sets up the web app plus an hourly cron job that calls `/api/cron/survey`.
+1. Render dashboard → **New → Blueprint** → connect GitHub `DaitaSpark/AI-Assessment` → branch `main`.
+2. When Render asks for secrets, paste the values from `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `CRON_SECRET` (use the **same** `CRON_SECRET` on both services). Leave Resend/Stripe blank for now. Leave the cron job's `SITE_URL` blank until the web service has its URL.
+3. After the first deploy, copy the web service URL (e.g. `https://ai-assessment.onrender.com`) into the cron job's `SITE_URL`.
+4. Supabase dashboard → Authentication → URL Configuration: add `https://<render-url>/**` to **Redirect URLs** (keep the localhost entry).
+5. The app reads its public address from Render automatically (`RENDER_EXTERNAL_URL`). Set `NEXT_PUBLIC_SITE_URL` only for a custom domain, then redeploy.
+
+The `/dev/login` demo sign-in is never available on the hosted site. Sign in with a magic link at `/login`. Until Resend is set up, Supabase only emails members of the Supabase team.
+
+## Deploying to Vercel (alternative)
 1. vercel.com → **Add New → Project** → import `DaitaSpark/AI-Assessment`. Framework: Next.js (auto-detected).
 2. **Environment variables**: copy every key from `.env.local` **except** `ENABLE_DEV_LOGIN` and `SUPABASE_DB_URL`. Set `NEXT_PUBLIC_SITE_URL` to the Vercel URL (e.g. `https://ai-assessment.vercel.app`).
 3. Deploy.

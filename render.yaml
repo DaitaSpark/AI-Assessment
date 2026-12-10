@@ -1,0 +1,57 @@
+# Render Blueprint: Render dashboard → New → Blueprint → pick this repo.
+# Secrets marked `sync: false` are asked for once when the Blueprint is created.
+# Region "ohio" sits next to the Supabase database (aws us-east-2).
+
+services:
+  # The Next.js app (all portals, survey pages, API routes, Stripe webhook).
+  - type: web
+    name: ai-assessment
+    runtime: node
+    region: ohio
+    plan: starter # always on; "free" works for previews but sleeps after 15 min idle
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: EMAIL_FROM
+        value: "DAIta Spark Assessments <assessments@daitaspark.com>"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # NEXT_PUBLIC_SITE_URL is optional: without it the app uses Render's
+      # public URL (RENDER_EXTERNAL_URL). Set it once you add a custom domain.
+
+  # Hourly survey scheduler (launch → invite → remind → close).
+  # Replaces the Vercel cron in vercel.json.
+  - type: cron
+    name: ai-assessment-scheduler
+    runtime: node
+    region: ohio
+    plan: starter
+    branch: main
+    schedule: "0 * * * *" # every hour, on the hour (UTC)
+    buildCommand: echo "no build needed"
+    startCommand: >-
+      curl -fsS --max-time 290
+      -H "Authorization: Bearer $CRON_SECRET"
+      "$SITE_URL/api/cron/survey"
+    envVars:
+      - key: CRON_SECRET
+        sync: false # must match the web service's CRON_SECRET
+      - key: SITE_URL
+        sync: false # e.g. https://ai-assessment.onrender.com (no trailing slash)
