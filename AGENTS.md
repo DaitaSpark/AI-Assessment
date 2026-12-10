@@ -206,6 +206,13 @@ Representation coverage widget: counts by corporate/field, location, role level;
 - **2026-12-09** Next.js 16: `cacheComponents` is **off** — pages are per-user/per-tenant and render at request time; never cache tenant data. Auth session refresh lives in `proxy.ts` (Next 16's renamed middleware).
 - **2026-12-09** Roles: `app_role` enum = `super_admin | association_admin | org_admin | report_viewer` (`org_admin` = point person). `memberships` has explicit `association_id` / `organization_id` columns with a check constraint matching role → scope. RLS helpers are SECURITY DEFINER functions in the non-exposed `private` schema.
 - **2026-12-09** Audit: `audit_log` is append-only (triggers block update/delete/truncate) and populated by row triggers on admin-managed tables; semantic actions logged by server code.
+- **2026-12-09** Design direction: **modern, iOS-like feel** across every portal. Use shadcn/ui on Tailwind, themed with the DAIta Spark brand tokens above. Specifically:
+  - Rounded corners (cards ~16px, inputs/buttons ~10-12px), soft subtle shadows, generous white space, light grey grouped backgrounds with white cards (iOS "inset grouped" lists for settings and forms).
+  - Prefer iOS-style controls: **Switch** toggles for on/off settings (e.g., "Can view final report"), **segmented controls** (ToggleGroup/Tabs) instead of small radio groups, **bottom sheets** on mobile (Drawer/vaul) and side sheets on desktop instead of full-page forms, **toast** confirmations (sonner) instead of alert pages.
+  - Smooth, quick motion (150-250ms ease-out) for sheets, dialogs, and list changes; respect `prefers-reduced-motion`.
+  - Mobile-first and touch-friendly (min 44px tap targets) — participants will mostly open survey links on phones, and the survey (`/s/[token]`) should feel like a native iOS app: one question per screen, large type, progress bar, sticky bottom "Next" button.
+  - Clean status indicators (pill badges), skeleton loaders instead of spinners, empty states with a short helpful message and one clear action.
+  - Dark mode supported via theme tokens (light is default).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

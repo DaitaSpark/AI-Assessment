@@ -1,0 +1,54 @@
+# AI Leadership Assessment Platform
+
+Multi-tenant platform DAIta Spark uses to run AI Leadership Assessments for member organizations of associations (first: IHG OA). Product spec and agent working agreements: [AGENTS.md](AGENTS.md). Build status: [PROGRESS.md](PROGRESS.md).
+
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind v4 + shadcn/ui · Supabase (Postgres, Auth, RLS) · Resend · Vercel.
+
+## Local development (Windows / macOS / Linux)
+
+Prerequisites: Node 20+ and npm. No Docker needed; development uses the cloud **dev** Supabase project.
+
+```bash
+npm install
+cp .env.example .env.local      # then fill in values (see comments in the file)
+npx supabase login              # once per machine
+npx supabase link --project-ref <dev-project-ref>
+npm run db:push                 # apply migrations to the linked dev project
+npm run db:seed                 # demo data: IHG OA, Richardson Management Group, demo users
+npm run dev                     # http://localhost:3000
+```
+
+> PowerShell blocks `npx`/`npm` scripts by default. Run once:
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use `npx.cmd` / `npm.cmd`.
+
+### Signing in during development
+- **Real magic link:** `/login`. Supabase's built-in mailer only delivers to members of the Supabase team (jeff.eckard@daitaspark.com) and only a few per hour.
+- **Demo users:** `/dev/login` (requires `ENABLE_DEV_LOGIN=true`; never available in production builds). Sign in as the Super Admin, the IHG OA association admin, Tom Stevens (point person) or Dana Richardson (report viewer).
+
+### Scripts
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run typecheck` | Generate route types + `tsc` |
+| `npm run lint` | ESLint |
+| `npm run test:rls` | Row Level Security tests against the dev DB (rolled-back transactions; leaves no data) |
+| `npm run test:unit` | Unit tests |
+| `npm run db:push` | Apply new migrations to the linked project |
+| `npm run db:types` | Regenerate `lib/supabase/database.types.ts` from the linked DB |
+| `npm run db:seed` | Idempotent demo seed |
+| `npx tsx scripts/dev/smoke.mts` | End-to-end smoke test against a running dev server |
+
+### Database rules (see AGENTS.md §10)
+- Every table: RLS enabled, policies + tests in the same change, and **explicit GRANTs**. This project does not auto-grant table access to API roles.
+- Access helpers live in the non-exposed `private` schema.
+- `audit_log` is append-only; admin-table changes are logged by triggers with the acting user.
+
+## Deploying to Vercel (about 10 minutes)
+1. vercel.com → **Add New → Project** → import `DaitaSpark/AI-Assessment`. Framework: Next.js (auto-detected).
+2. **Environment variables**: copy every key from `.env.local` **except** `ENABLE_DEV_LOGIN` and `SUPABASE_DB_URL`. Set `NEXT_PUBLIC_SITE_URL` to the Vercel URL (e.g. `https://ai-assessment.vercel.app`).
+3. Deploy.
+4. Supabase dashboard → Authentication → URL Configuration: set **Site URL** to the Vercel URL and add `https://<your-vercel-domain>/**` to **Redirect URLs**.
+5. Scheduled jobs (survey launch, reminders, close) run from `vercel.json` crons and authenticate with `CRON_SECRET`.
+
+Before real users: set up **Resend** with a verified daitaspark.com sending domain (`RESEND_API_KEY`, `EMAIL_FROM`), configure Supabase Auth to send through Resend SMTP, and create a separate **production** Supabase project.
