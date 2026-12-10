@@ -9,6 +9,7 @@ import { getOpenAssessment, getLatestAssessment, getRoster } from "@/lib/org/que
 import { computeCoverage } from "@/lib/roster/coverage";
 import { formatSurveyDate } from "@/lib/dates";
 import { ROLE_LABELS } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Overview" };
 
@@ -21,6 +22,12 @@ export default async function OrgOverviewPage() {
   const settings = ctx.association?.settings ?? { minParticipants: 10, minFieldShare: 0.3 };
   const coverage = computeCoverage(roster, settings);
   const viewers = roster.filter((p) => p.can_view_report).length;
+  const supabase = await createClient();
+  const { count: released } = await supabase
+    .from("reports")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", ctx.org.id)
+    .eq("status", "released");
 
   const approved = assessment?.approval_status === "approved";
   const steps: Step[] = [
@@ -51,7 +58,7 @@ export default async function OrgOverviewPage() {
       href: "/org/schedule",
     },
     { label: "Survey runs", done: assessment?.status === "closed", detail: "Invitations go out automatically on the start date" },
-    { label: "Report released", done: false, detail: "Visible here once released" },
+    { label: "Report released", done: (released ?? 0) > 0, detail: (released ?? 0) > 0 ? "Ready to read" : "Visible here once released", href: (released ?? 0) > 0 ? "/org/report" : undefined },
   ];
   const next = steps.find((s) => !s.done);
   const roles = ctx.roles.map((r) => ROLE_LABELS[r]).join(", ");

@@ -10,6 +10,7 @@ const NAV: NavItem[] = [
   { href: "/admin/associations", label: "Associations" },
   { href: "/admin/organizations", label: "Organizations" },
   { href: "/admin/launches", label: "Launches" },
+  { href: "/admin/reports", label: "Reports" },
   { href: "/admin/users", label: "Users & roles" },
   { href: "/admin/emails", label: "Email outbox" },
   { href: "/admin/audit", label: "Audit log" },

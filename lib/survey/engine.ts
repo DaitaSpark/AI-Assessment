@@ -8,6 +8,7 @@ import { formatSurveyDate } from "@/lib/dates";
 import { INSTRUMENT_VERSION } from "./instrument";
 import { generateSurveyToken } from "./tokens";
 import { reminderSchedule, remindersDue } from "./schedule";
+import { generateDraftReport } from "@/lib/report/service";
 
 type Db = ReturnType<typeof createAdminClient>;
 
@@ -223,7 +224,7 @@ async function closeDue(db: Db, now: Date, summary: SchedulerSummary) {
   }
 }
 
-/** Hook for Phase 6 (draft report generation). */
+/** When a survey closes, generate the draft report for our team to review (§12.5). */
 export async function onAssessmentClosed(assessmentId: string) {
-  void assessmentId;
+  await generateDraftReport(assessmentId);
 }

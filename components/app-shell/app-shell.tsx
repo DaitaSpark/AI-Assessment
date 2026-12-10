@@ -24,8 +24,8 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-muted">
-      <header className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur">
+    <div className="flex min-h-full flex-1 flex-col bg-muted print:bg-white">
+      <header className="sticky top-0 z-20 border-b bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-3" aria-label="Home">
             <Logo className="h-9" priority />
@@ -53,7 +53,7 @@ export function AppShell({
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-      <footer className="border-t bg-white py-4 text-center text-xs text-muted-foreground">
+      <footer className="border-t bg-white py-4 text-center text-xs text-muted-foreground print:hidden">
         © {new Date().getFullYear()} DAIta Spark · AI Leadership Assessment
       </footer>
     </div>

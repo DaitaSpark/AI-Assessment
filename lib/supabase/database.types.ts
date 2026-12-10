@@ -625,6 +625,73 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          assessment_id: string
+          content: NonNullable<Json>
+          created_at: string
+          executive_summary: string
+          generated_at: string
+          id: string
+          methodology_version: string
+          organization_id: string
+          recommendations: string
+          released_at: string | null
+          released_by: string | null
+          show_comments: boolean
+          status: Database["public"]["Enums"]["report_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          content: NonNullable<Json>
+          created_at?: string
+          executive_summary?: string
+          generated_at?: string
+          id?: string
+          methodology_version: string
+          organization_id: string
+          recommendations?: string
+          released_at?: string | null
+          released_by?: string | null
+          show_comments?: boolean
+          status?: Database["public"]["Enums"]["report_status"]
+          updated_at?: string
+        }
+        Update: {
+          assessment_id?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          executive_summary?: string
+          generated_at?: string
+          id?: string
+          methodology_version?: string
+          organization_id?: string
+          recommendations?: string
+          released_at?: string | null
+          released_by?: string | null
+          show_comments?: boolean
+          status?: Database["public"]["Enums"]["report_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: true
+            referencedRelation: "assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signups: {
         Row: {
           association_id: string
@@ -1019,6 +1086,31 @@ export type Database = {
         }
         Returns: Json
       }
+      set_report_release: {
+        Args: { p_release: boolean; p_report_id: string }
+        Returns: {
+          assessment_id: string
+          content: NonNullable<Json>
+          created_at: string
+          executive_summary: string
+          generated_at: string
+          id: string
+          methodology_version: string
+          organization_id: string
+          recommendations: string
+          released_at: string | null
+          released_by: string | null
+          show_comments: boolean
+          status: Database["public"]["Enums"]["report_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reports"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role:
@@ -1067,6 +1159,7 @@ export type Database = {
         | "completed"
         | "bounced"
         | "opted_out"
+      report_status: "draft" | "released" | "withdrawn"
       role_level: "executive" | "senior_leader" | "manager" | "frontline"
       signup_match_status: "matched" | "fuzzy" | "no_match"
       signup_review_status:
@@ -1256,6 +1349,7 @@ export const Constants = {
         "bounced",
         "opted_out",
       ],
+      report_status: ["draft", "released", "withdrawn"],
       role_level: ["executive", "senior_leader", "manager", "frontline"],
       signup_match_status: ["matched", "fuzzy", "no_match"],
       signup_review_status: [

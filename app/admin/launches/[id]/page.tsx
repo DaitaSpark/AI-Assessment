@@ -36,6 +36,7 @@ export default async function LaunchReviewPage({ params }: PageProps<"/admin/lau
     .eq("organization_id", a.organization_id);
   const coverage = computeCoverage(people ?? [], parseSettings(a.organizations.associations?.settings));
   const rc = a.rule_check as RuleResult | null;
+  const { data: report } = await supabase.from("reports").select("id, status").eq("assessment_id", a.id).maybeSingle();
   const ids = [a.submitted_by, a.reviewed_by].filter(Boolean) as string[];
   const { data: profiles } = ids.length ? await supabase.from("profiles").select("id, email").in("id", ids) : { data: [] };
   const email = (uid: string | null) => profiles?.find((p) => p.id === uid)?.email ?? "—";
@@ -118,6 +119,11 @@ export default async function LaunchReviewPage({ params }: PageProps<"/admin/lau
               </CardHeader>
               <CardContent className="grid gap-6">
                 {a.status !== "closed" && <SurveyControls assessmentId={a.id} status={a.status} />}
+                {report && (
+                  <Link href={`/admin/reports/${report.id}`} className="font-semibold text-primary hover:underline">
+                    {report.status === "released" ? "View released report" : "Review draft report"} →
+                  </Link>
+                )}
                 {a.status !== "scheduled" && (
                   <ProgressDashboard progress={await getProgress(a.id)} k={parseSettings(a.organizations.associations?.settings).minRespondentGroupSize} />
                 )}
